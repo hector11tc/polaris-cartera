@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-22",
+  "capital_aportado_eur": 6503.58,
+  "efectivo_eur": 317.44,
+  "posiciones": [
+    { "id": "IUSQ", "isin": "IE00B6R52259", "rol": "CORE", "nombre": "MSCI ACWI",      "tipo": "Índice",        "cantidad": 10.3,  "coste_eur": 1080.34 },
+    { "id": "SGLD", "isin": "IE00B579F325", "rol": "S1",   "nombre": "Oro",            "tipo": "Materia prima", "cantidad": 2,     "coste_eur": 666.52 },
+    { "id": "SXRV", "isin": "IE00B53SZB19", "rol": "S2",   "nombre": "Nasdaq 100",     "tipo": "Índice",        "cantidad": 0.232, "coste_eur": 325.40 },
+    { "id": "4COP", "isin": "IE0003Z9E2Y3", "rol": "GMB",  "nombre": "Mineras cobre",  "tipo": "Sector",        "cantidad": 9,     "coste_eur": 392.34 },
+    { "id": "NVD",  "isin": "US67066G1040", "rol": "GMB",  "nombre": "Nvidia",         "tipo": "Acción",        "cantidad": 1.69,  "coste_eur": 197.99 },
+    { "id": "TSFA", "isin": "US8740391003", "rol": "GMB",  "nombre": "TSMC",           "tipo": "Acción",        "cantidad": 0.65,  "coste_eur": 195.92 },
+    { "id": "XEON", "isin": "LU0290358497", "rol": "LIQ",  "nombre": "Euro overnight", "tipo": "Monetario",     "cantidad": 22,    "coste_eur": 3327.62 }
+  ]
+}
