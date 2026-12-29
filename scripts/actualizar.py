@@ -1,10 +1,12 @@
 """Actualiza cartera.json a partir de una foto de IBKR.
 
 Uso:
-    python scripts/actualizar.py --posiciones posiciones.json --efectivo 317.44 [--fecha 2026-12-22]
+    python scripts/actualizar.py --posiciones posiciones.json --efectivo 317.44 [--fecha 2026-12-29T12:30]
 
 - posiciones.json: la salida tal cual de get_account_positions de IBKR ({"positions": [...]}).
-- Recalcula cantidad, coste_eur (cantidad x precio medio, con comisiones), efectivo_eur y actualizado.
+- Formato v2. Recalcula cantidad, coste_eur (cantidad x precio medio, con comisiones),
+  valor_eur (valor de mercado de IBKR), pnl_eur (valor_eur - coste_eur), efectivo_eur y actualizado.
+- actualizado lleva fecha y hora de Madrid. Si --fecha trae solo el día, se le añade la hora actual.
 - Mantiene isin, rol, nombre, tipo y el orden de las filas.
 - Posición nueva en IBKR: se añade al final con rol GMB e isin vacío (hay que completarla).
 - Posición que ya no está en IBKR: se elimina.
@@ -15,16 +17,24 @@ Código de salida: 0 = sin cambios, 10 = fichero modificado, 1 = error.
 """
 import argparse, datetime as dt, json, sys
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 RUTA = Path(__file__).resolve().parent.parent / "cartera.json"
 ROLES = {"CORE", "S1", "S2", "S3", "GMB", "LIQ"}
 TIPOS = {"Índice", "Materia prima", "Sector", "Acción", "Monetario", "Cripto"}
-CAMPOS = ["id", "isin", "rol", "nombre", "tipo", "cantidad", "coste_eur"]
+CAMPOS = ["id", "isin", "rol", "nombre", "tipo", "cantidad", "coste_eur", "valor_eur", "pnl_eur"]
 
 
 def num(x):
     """22.0 -> 22, 10.3 -> 10.3 (como en el fichero escrito a mano)."""
     return int(x) if float(x).is_integer() else round(float(x), 6)
+
+
+def importes(p):
+    """Coste, valor y PnL de una posición de IBKR, en euros con 2 decimales."""
+    coste = round(p["position"] * p["average_price"], 2)
+    valor = round(p["market_value"], 2)
+    return {"coste_eur": coste, "valor_eur": valor, "pnl_eur": round(valor - coste, 2)}
 
 
 def serializar(d):
@@ -60,8 +70,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--posiciones", required=True)
     ap.add_argument("--efectivo", type=float, required=True)
-    ap.add_argument("--fecha", default=dt.date.today().isoformat())
+    ap.add_argument("--fecha", default=None)
     a = ap.parse_args()
+    ahora = dt.datetime.now(ZoneInfo("Europe/Madrid"))
+    fecha = a.fecha or ahora.strftime("%Y-%m-%d")
+    if "T" not in fecha:
+        fecha += ahora.strftime("T%H:%M")
 
     actual = json.loads(RUTA.read_text(encoding="utf-8"))
     ibkr = {}
@@ -71,9 +85,13 @@ def main():
             return 1
         if p["position"] == 0:
             continue
+        if not p.get("market_value"):
+            print(json.dumps({"error": f"{p['contract_description']} sin valor de mercado"}), file=sys.stderr)
+            return 1
         ibkr[p["contract_description"].split(" @")[0]] = p
 
     nuevo = dict(actual)
+    nuevo["version"] = 2
     nuevo["efectivo_eur"] = round(a.efectivo, 2)
     filas, avisos = [], []
     for fila in actual["posiciones"]:
@@ -82,14 +100,14 @@ def main():
             continue  # vendida del todo
         fila = dict(fila)
         fila["cantidad"] = num(p["position"])
-        fila["coste_eur"] = round(p["position"] * p["average_price"], 2)
+        fila.update(importes(p))
         filas.append(fila)
     conocidos = {f["id"] for f in actual["posiciones"]}
     nuevas = [t for t in ibkr if t not in conocidos]
     for t in nuevas:
         p = ibkr[t]
         filas.append({"id": t, "isin": "", "rol": "GMB", "nombre": t[:16], "tipo": "Acción",
-                      "cantidad": num(p["position"]), "coste_eur": round(p["position"] * p["average_price"], 2)})
+                      "cantidad": num(p["position"]), **importes(p)})
         avisos.append(f"{t}: posición nueva, completar isin, rol, nombre y tipo")
     eliminadas = [f["id"] for f in actual["posiciones"] if f["id"] not in ibkr]
     nuevo["posiciones"] = filas
@@ -101,7 +119,7 @@ def main():
 
     sin_fecha = lambda d: {k: v for k, v in d.items() if k != "actualizado"}
     cambia_datos = sin_fecha(nuevo) != sin_fecha(actual)
-    nuevo["actualizado"] = a.fecha
+    nuevo["actualizado"] = fecha
     cambios = nuevo != actual
     descuadre = round(sum(f["coste_eur"] for f in filas) + nuevo["efectivo_eur"] - nuevo["capital_aportado_eur"], 2)
     if abs(descuadre) > 1:
