@@ -1,12 +1,12 @@
 {
   "version": 2,
-  "actualizado": "2026-12-31T13:50",
+  "actualizado": "2026-12-31T17:50",
   "capital_aportado_eur": 6503.58,
   "efectivo_eur": 317.44,
   "posiciones": [
     { "id": "IUSQ",  "isin": "IE00B6R52259",  "rol": "CORE",  "nombre": "MSCI ACWI",       "tipo": "Índice",         "cantidad": 10.3,   "coste_eur": 1080.34,  "valor_eur": 1131.15,  "pnl_eur": 50.81 },
     { "id": "SGLD",  "isin": "IE00B579F325",  "rol": "S1",    "nombre": "Oro",             "tipo": "Materia prima",  "cantidad": 2,      "coste_eur": 666.52,   "valor_eur": 639.52,   "pnl_eur": -27.0 },
-    { "id": "SXRV",  "isin": "IE00B53SZB19",  "rol": "S2",    "nombre": "Nasdaq 100",      "tipo": "Índice",         "cantidad": 0.232,  "coste_eur": 325.4,    "valor_eur": 344.8,    "pnl_eur": 19.4 },
+    { "id": "SXRV",  "isin": "IE00B53SZB19",  "rol": "S2",    "nombre": "Nasdaq 100",      "tipo": "Índice",         "cantidad": 0.232,  "coste_eur": 325.4,    "valor_eur": 344.71,   "pnl_eur": 19.31 },
     { "id": "4COP",  "isin": "IE0003Z9E2Y3",  "rol": "GMB",   "nombre": "Mineras cobre",   "tipo": "Sector",         "cantidad": 9,      "coste_eur": 392.34,   "valor_eur": 400.37,   "pnl_eur": 8.03 },
     { "id": "NVD",   "isin": "US67066G1040",  "rol": "GMB",   "nombre": "Nvidia",          "tipo": "Acción",         "cantidad": 1.69,   "coste_eur": 197.99,   "valor_eur": 224.43,   "pnl_eur": 26.44 },
     { "id": "TSFA",  "isin": "US8740391003",  "rol": "GMB",   "nombre": "TSMC",            "tipo": "Acción",         "cantidad": 0.65,   "coste_eur": 195.92,   "valor_eur": 214.82,   "pnl_eur": 18.9 },
